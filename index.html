@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Trợ lý Hỗ trợ Chẩn đoán và Điều trị Lâm sàng dành cho bác sĩ và nhân viên y tế - Dr Xuân Hạnh. Hoạt động trực tiếp trên trình duyệt, tối ưu cho máy tính và điện thoại.">
+  <meta name="theme-color" content="#0f766e">
+  <title>Trợ lý Hỗ trợ Chẩn đoán &amp; Điều trị Lâm sàng - Dr Xuân Hạnh</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <a class="brand" href="#phan-tich" id="brand-home" aria-label="Về trang chính">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/>
+            <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/>
+            <circle cx="20" cy="10" r="2"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">Trợ lý Hỗ trợ Chẩn đoán &amp; Điều trị Lâm sàng - Dr Xuân Hạnh</span>
+          <span class="brand-subtitle">Hỗ trợ ra quyết định lâm sàng (CDSS) · Bảo mật trên trình duyệt</span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <button type="button" id="open-api-modal-btn" class="btn btn-api" aria-label="Cài đặt API Key">
+          <span id="api-status-dot" class="status-dot" aria-hidden="true"></span>
+          <span>Cài đặt API Key</span>
+        </button>
+        <button type="button" id="theme-toggle-btn" class="btn btn-icon" aria-label="Đổi giao diện sáng hoặc tối" title="Đổi giao diện sáng hoặc tối">
+          <span id="theme-icon" aria-hidden="true">🌙</span>
+        </button>
+      </div>
+    </div>
+    <div class="notice-strip">
+      <strong>Lưu ý:</strong> Công cụ hỗ trợ tham khảo dành cho bác sĩ và nhân viên y tế — không thay thế chẩn đoán và chỉ định điều trị trực tiếp.
+    </div>
+  </header>
+
+  <div id="setup-banner" class="setup-banner hidden" role="status">
+    <div class="setup-banner-box">
+      <div>
+        <strong>Chưa nhập khóa Google Gemini API.</strong> Hãy dán khóa miễn phí từ Google AI Studio (chỉ cần nhập 1 lần duy nhất, lưu an toàn ngay trên trình duyệt của bạn). Tính năng sàng lọc cảnh báo NEWS2/Cờ đỏ và Thư viện Y khoa vẫn hoạt động ngay cả khi chưa nhập khóa.
+      </div>
+      <button type="button" id="banner-open-api-btn" class="btn btn-primary btn-sm">Nhập khóa ngay</button>
+    </div>
+  </div>
+
+  <main class="main-container">
+    <div class="print-only-header" id="print-header">
+      <h1>Trợ lý Hỗ trợ Chẩn đoán &amp; Điều trị Lâm sàng - Dr Xuân Hạnh</h1>
+      <p id="print-meta">Báo cáo phân tích lâm sàng tham khảo</p>
+      <p id="print-patient"></p>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Chức năng chính">
+      <button type="button" class="tab-btn active" data-tab="analysis" id="tab-btn-analysis">
+        <span aria-hidden="true">🩺</span>
+        <span>Phân tích Ca bệnh</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="chat" id="tab-btn-chat">
+        <span aria-hidden="true">💬</span>
+        <span>Hỏi đáp Lâm sàng</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="library" id="tab-btn-library">
+        <span aria-hidden="true">📚</span>
+        <span>Thư viện Y khoa</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: PHÂN TÍCH CA BỆNH 5 PHẦN -->
+    <section id="tab-analysis" role="tabpanel" aria-labelledby="tab-btn-analysis">
+      <div id="case-input-area">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Ca bệnh mẫu nhanh</h2>
+            <button type="button" id="clear-form-btn" class="btn btn-secondary btn-sm">Xóa biểu mẫu</button>
+          </div>
+          <div id="demo-cases-bar" class="demo-bar"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title" style="margin-bottom: 12px;">Thông tin bệnh nhân &amp; Bệnh cảnh lâm sàng</h2>
+
+          <div class="grid-3" style="margin-bottom: 12px;">
+            <div>
+              <label class="field-label" for="patient-age">Tuổi</label>
+              <input id="patient-age" class="input" type="number" inputmode="numeric" min="0" max="125" placeholder="VD: 62">
+            </div>
+            <div>
+              <label class="field-label" for="patient-sex">Giới tính</label>
+              <select id="patient-sex" class="select">
+                <option value="Nam">Nam</option>
+                <option value="Nữ">Nữ</option>
+                <option value="Chưa rõ">Chưa rõ</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="patient-allergies">Tiền sử dị ứng</label>
+              <input id="patient-allergies" class="input" type="text" placeholder="VD: Penicillin (mề đay)...">
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom: 12px;">
+            <div>
+              <label class="field-label" for="patient-conditions">Bệnh nền (mỗi bệnh cách nhau dấu phẩy)</label>
+              <textarea id="patient-conditions" class="textarea" rows="2" placeholder="VD: Tăng huyết áp (I10), Đái tháo đường típ 2 (E11.9), Bệnh thận mạn..."></textarea>
+            </div>
+            <div>
+              <label class="field-label" for="patient-medications">Thuốc đang sử dụng</label>
+              <textarea id="patient-medications" class="textarea" rows="2" placeholder="VD: Metformin 1000 mg, Lisinopril 10 mg, Ibuprofen 400 mg..."></textarea>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 12px;">
+            <span class="field-label">Triệu chứng vào viện</span>
+            <div id="selected-symptoms" class="symptom-selected-list"></div>
+            <div class="symptom-input-row">
+              <input id="symptom-draft" class="input" type="text" placeholder="Gõ triệu chứng khác rồi nhấn Thêm hoặc phím Enter...">
+              <button type="button" id="add-symptom-btn" class="btn btn-secondary">Thêm</button>
+            </div>
+            <div id="common-symptoms-bar" class="demo-bar"></div>
+          </div>
+
+          <div>
+            <label class="field-label" for="patient-notes">Diễn tiến bệnh sử &amp; Khám lâm sàng</label>
+            <textarea id="patient-notes" class="textarea" rows="3" placeholder="Mô tả thời điểm khởi phát, mức độ nặng, yếu tố tăng giảm, triệu chứng thực thể, kết quả điện tâm đồ hoặc chẩn đoán hình ảnh đã có..."></textarea>
+          </div>
+        </div>
+
+        <div class="card">
+          <button type="button" id="toggle-obs-btn" class="collapse-toggle" aria-expanded="false" aria-controls="obs-body">
+            <span>Dấu hiệu sinh tồn &amp; Xét nghiệm cận lâm sàng <span id="obs-count-badge" class="badge badge-info" style="margin-left: 6px;">0 chỉ số</span></span>
+            <span id="obs-chevron" aria-hidden="true">▾</span>
+          </button>
+          <div id="obs-body" class="collapse-body hidden">
+            <span class="section-label">Dấu hiệu sinh tồn (tính điểm NEWS2 &amp; qSOFA tự động)</span>
+            <div id="vitals-grid" class="grid-vitals" style="margin-bottom: 14px;"></div>
+
+            <span class="section-label">Xét nghiệm cận lâm sàng thường quy</span>
+            <div id="labs-grid" class="grid-labs"></div>
+          </div>
+        </div>
+
+        <!-- Khối sàng lọc an toàn tức thời -->
+        <div id="live-safety-card" class="card hidden">
+          <h2 class="card-title" style="margin-bottom: 10px;">Cảnh báo An toàn Tức thời (Tự động không cần mạng)</h2>
+          <div id="live-news2-row" class="news2-row hidden"></div>
+          <div id="live-alerts-list" class="alert-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="action-bar" style="margin-top: 0;">
+            <button type="button" id="analyze-btn" class="btn btn-primary btn-lg">
+              <span>Phân tích Lâm sàng 5 Phần</span>
+            </button>
+            <button type="button" id="cancel-analyze-btn" class="btn btn-danger btn-lg hidden">
+              <span>Hủy phân tích</span>
+            </button>
+            <span id="analyze-status" class="status-text hidden">
+              <span class="spinner" aria-hidden="true"></span>
+              <span id="analyze-status-text">Đang chuẩn bị dữ liệu...</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div id="analysis-error" class="error-box hidden" role="alert"></div>
+
+      <div id="analysis-result-area" class="hidden">
+        <div class="result-toolbar">
+          <div class="result-toolbar-meta" id="result-meta-text">Báo cáo phân tích lâm sàng 5 phần</div>
+          <div class="result-toolbar-actions">
+            <button type="button" id="copy-result-btn" class="btn btn-secondary btn-sm">Sao chép kết quả</button>
+            <button type="button" id="print-result-btn" class="btn btn-primary btn-sm">In / Lưu PDF</button>
+          </div>
+        </div>
+        <div id="analysis-result-content"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: HỎI ĐÁP LÂM SÀNG -->
+    <section id="tab-chat" class="hidden" role="tabpanel" aria-labelledby="tab-btn-chat">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Hỏi đáp Trợ lý Y khoa</h2>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button type="button" id="print-chat-btn" class="btn btn-secondary btn-sm">In / Lưu PDF</button>
+            <button type="button" id="clear-chat-btn" class="btn btn-secondary btn-sm">Xóa hội thoại</button>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="chat-include-case">
+          <span>Đính kèm thông tin ca bệnh đang nhập ở thẻ "Phân tích Ca bệnh" vào câu hỏi</span>
+        </label>
+
+        <div id="chat-suggestions" class="chat-suggestions"></div>
+        <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+        <div id="chat-error" class="error-box hidden" role="alert"></div>
+
+        <div class="chat-composer">
+          <textarea id="chat-input" class="textarea" rows="2" placeholder="Nhập câu hỏi chuyên môn hoặc tình huống lâm sàng bằng tiếng Việt..."></textarea>
+          <button type="button" id="chat-send-btn" class="btn btn-primary btn-lg">Gửi câu hỏi</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: THƯ VIỆN Y KHOA -->
+    <section id="tab-library" class="hidden" role="tabpanel" aria-labelledby="tab-btn-library">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Thư viện Tóm tắt Y khoa Tham khảo (Hoạt động ngoại tuyến)</h2>
+          <span id="kb-count-badge" class="badge badge-info">16 tài liệu</span>
+        </div>
+        <div style="margin-bottom: 12px;">
+          <label class="sr-only" for="kb-search-input">Tìm kiếm trong thư viện y khoa</label>
+          <input id="kb-search-input" class="input" type="search" placeholder="Tìm nhanh theo bệnh lý, triệu chứng, xét nghiệm hoặc hoạt chất (VD: tăng kali, đau ngực, metformin)...">
+        </div>
+        <div id="kb-grid" class="kb-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <div class="footer-title">Trợ lý Hỗ trợ Chẩn đoán &amp; Điều trị Lâm sàng - Dr Xuân Hạnh</div>
+      <div>
+        Miễn trừ trách nhiệm y khoa: Đây là công cụ hỗ trợ ra quyết định lâm sàng (CDSS) mang tính chất tham khảo dành riêng cho bác sĩ và nhân viên y tế. Mọi kết quả phân tích do trí tuệ nhân tạo tạo ra phải được kiểm chứng trên bệnh cảnh thực tế, xét nghiệm chuẩn và phác đồ điều trị hiện hành trước khi ra quyết định cho người bệnh. Dữ liệu bệnh nhân mẫu chỉ mang tính minh họa.
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL CÀI ĐẶT API KEY -->
+  <div id="api-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="api-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="api-modal-title" class="modal-title">Cài đặt API Key (Google Gemini)</h2>
+        <button type="button" id="close-api-modal-btn" class="btn btn-icon" aria-label="Đóng hộp thoại">✕</button>
+      </div>
+      <form id="api-settings-form" class="modal-body">
+        <div id="api-current-status" class="status-banner info"></div>
+
+        <div>
+          <label class="field-label" for="api-key-input">Khóa Google Gemini API</label>
+          <div class="key-input-wrap">
+            <input id="api-key-input" class="input" type="password" autocomplete="off" spellcheck="false" placeholder="Dán khóa lấy từ Google AI Studio vào đây...">
+            <button type="button" id="toggle-key-visibility-btn" class="key-toggle-btn">Hiện</button>
+          </div>
+          <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">
+            Khóa chỉ được lưu trong bộ nhớ trình duyệt trên thiết bị này, không gửi đi bất kỳ máy chủ trung gian nào. Chỉ cần nhập 1 lần duy nhất.
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="primary-model-select">Mô hình ưu tiên</label>
+            <select id="primary-model-select" class="select"></select>
+          </div>
+          <div>
+            <label class="field-label" for="fallback-model-select">Mô hình dự phòng tự động</label>
+            <select id="fallback-model-select" class="select"></select>
+          </div>
+        </div>
+
+        <div class="guide-box">
+          <strong>Hướng dẫn 3 bước lấy khóa miễn phí tại Google AI Studio:</strong>
+          <ol>
+            <li>Mở trang <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio (aistudio.google.com/apikey)</a>.</li>
+            <li>Đăng nhập tài khoản Google rồi nhấn nút <strong>Tạo khóa API</strong> (hoặc mục tạo khóa ở góc trên).</li>
+            <li>Sao chép khóa vừa tạo, dán vào ô bên trên rồi nhấn <strong>Lưu &amp; Kiểm tra kết nối</strong>.</li>
+          </ol>
+        </div>
+
+        <div id="api-feedback" class="status-banner hidden"></div>
+
+        <div class="modal-footer" style="padding: 12px 0 0; border-top: 1px solid var(--border);">
+          <button type="button" id="delete-key-btn" class="btn btn-danger btn-sm hidden">Xóa khóa đã lưu</button>
+          <button type="button" id="cancel-api-modal-btn" class="btn btn-secondary">Đóng</button>
+          <button type="submit" id="save-api-btn" class="btn btn-primary">Lưu &amp; Kiểm tra kết nối</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL XEM CHI TIẾT NGUỒN THAM KHẢO -->
+  <div id="source-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="source-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="source-modal-title" class="modal-title">Chi tiết nguồn tham khảo</h2>
+        <button type="button" id="close-source-modal-btn" class="btn btn-icon" aria-label="Đóng hộp thoại">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="source-modal-meta" style="font-size: 12.5px; color: var(--muted);"></div>
+        <div id="source-modal-text" style="font-size: 14px; white-space: pre-line; line-height: 1.6;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="ok-source-modal-btn" class="btn btn-primary">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./js/clinical-data.js"></script>
+  <script src="./js/safety-engine.js"></script>
+  <script src="./js/gemini-client.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
