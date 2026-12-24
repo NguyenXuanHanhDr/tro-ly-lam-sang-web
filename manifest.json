@@ -1,0 +1,25 @@
+{
+  "name": "Trợ lý Hỗ trợ Chẩn đoán & Điều trị Lâm sàng - Dr Xuân Hạnh",
+  "short_name": "Trợ lý Lâm sàng",
+  "description": "Công cụ hỗ trợ ra quyết định lâm sàng (CDSS) dành cho bác sĩ và nhân viên y tế - Dr Xuân Hạnh.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0F766E",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
