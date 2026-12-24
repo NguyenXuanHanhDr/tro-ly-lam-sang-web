@@ -10,8 +10,8 @@ Phiên bản **Web tĩnh thuần** (HTML5, CSS3, JavaScript thuần) kế thừa
   4. Hướng dẫn điều trị tham khảo (hoạt chất gốc INN, nguyên tắc xử trí, lưu ý chống chỉ định/tương tác thuốc).
   5. Tư vấn dinh dưỡng, nghỉ ngơi và dấu hiệu cần tái khám.
 - **Sàng lọc an toàn tất định chạy ngay trên trình duyệt** (không phụ thuộc AI): thang điểm cảnh báo sớm `NEWS2`, `qSOFA`, cờ đỏ triệu chứng, kiểm tra tương tác thuốc – xét nghiệm (`ƯCMC/ƯCTT` + kali máu, `Metformin` + `eGFR`, `NSAID`, thuốc chống đông, thuốc ức chế `SGLT2`).
-- **Kết nối trực tiếp Google Gemini API**: ưu tiên `gemini-2.5-flash`, tự động chuyển dự phòng sang `gemini-2.0-flash` khi quá tải hoặc lỗi mạng di động 4G/5G.
-- **Bảo mật tuyệt đối**: không lưu cứng khóa API trong mã nguồn. Người dùng dán khóa riêng qua nút **Cài đặt API Key** để lưu cục bộ trong `localStorage` của trình duyệt.
+- **Kết nối tự động qua Cloudflare Worker (`tro-ly-lam-sang-api`)**: mở link là sử dụng được ngay, không cần nhập API Key. Ưu tiên `gemini-3.5-flash`, tự động chuyển dự phòng sang `gemini-3.5-flash-lite` khi quá tải hoặc lỗi mạng di động 4G/5G.
+- **Bảo mật khóa API trên máy chủ trung chuyển**: khóa `GEMINI_API_KEY` được lưu an toàn dưới dạng secret trên Cloudflare Workers, không xuất hiện trong mã nguồn giao diện.
 - **Sao chép kết quả & In / Lưu PDF** trực tiếp trên máy tính, iPhone (Safari) và điện thoại Android (Chrome/Zalo).
 - **Thư viện Y khoa tiếng Việt** gồm 16 tài liệu tóm tắt tham khảo hoạt động ngoại tuyến.
 

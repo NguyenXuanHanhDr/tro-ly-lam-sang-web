@@ -29,15 +29,11 @@
         </span>
         <span class="brand-text">
           <span class="brand-title">Trợ lý Hỗ trợ Chẩn đoán &amp; Điều trị Lâm sàng - Dr Xuân Hạnh</span>
-          <span class="brand-subtitle">Hỗ trợ ra quyết định lâm sàng (CDSS) · Bảo mật trên trình duyệt</span>
+          <span class="brand-subtitle">Hỗ trợ ra quyết định lâm sàng (CDSS) · Sẵn sàng sử dụng ngay</span>
         </span>
       </a>
 
       <div class="header-actions">
-        <button type="button" id="open-api-modal-btn" class="btn btn-api" aria-label="Cài đặt API Key">
-          <span id="api-status-dot" class="status-dot" aria-hidden="true"></span>
-          <span>Cài đặt API Key</span>
-        </button>
         <button type="button" id="theme-toggle-btn" class="btn btn-icon" aria-label="Đổi giao diện sáng hoặc tối" title="Đổi giao diện sáng hoặc tối">
           <span id="theme-icon" aria-hidden="true">🌙</span>
         </button>
@@ -47,15 +43,6 @@
       <strong>Lưu ý:</strong> Công cụ hỗ trợ tham khảo dành cho bác sĩ và nhân viên y tế — không thay thế chẩn đoán và chỉ định điều trị trực tiếp.
     </div>
   </header>
-
-  <div id="setup-banner" class="setup-banner hidden" role="status">
-    <div class="setup-banner-box">
-      <div>
-        <strong>Chưa nhập khóa Google Gemini API.</strong> Hãy dán khóa miễn phí từ Google AI Studio (chỉ cần nhập 1 lần duy nhất, lưu an toàn ngay trên trình duyệt của bạn). Tính năng sàng lọc cảnh báo NEWS2/Cờ đỏ và Thư viện Y khoa vẫn hoạt động ngay cả khi chưa nhập khóa.
-      </div>
-      <button type="button" id="banner-open-api-btn" class="btn btn-primary btn-sm">Nhập khóa ngay</button>
-    </div>
-  </div>
 
   <main class="main-container">
     <div class="print-only-header" id="print-header">
@@ -241,58 +228,6 @@
       </div>
     </div>
   </footer>
-
-  <!-- MODAL CÀI ĐẶT API KEY -->
-  <div id="api-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="api-modal-title">
-    <div class="modal-dialog">
-      <div class="modal-header">
-        <h2 id="api-modal-title" class="modal-title">Cài đặt API Key (Google Gemini)</h2>
-        <button type="button" id="close-api-modal-btn" class="btn btn-icon" aria-label="Đóng hộp thoại">✕</button>
-      </div>
-      <form id="api-settings-form" class="modal-body">
-        <div id="api-current-status" class="status-banner info"></div>
-
-        <div>
-          <label class="field-label" for="api-key-input">Khóa Google Gemini API</label>
-          <div class="key-input-wrap">
-            <input id="api-key-input" class="input" type="password" autocomplete="off" spellcheck="false" placeholder="Dán khóa lấy từ Google AI Studio vào đây...">
-            <button type="button" id="toggle-key-visibility-btn" class="key-toggle-btn">Hiện</button>
-          </div>
-          <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">
-            Khóa chỉ được lưu trong bộ nhớ trình duyệt trên thiết bị này, không gửi đi bất kỳ máy chủ trung gian nào. Chỉ cần nhập 1 lần duy nhất.
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div>
-            <label class="field-label" for="primary-model-select">Mô hình ưu tiên</label>
-            <select id="primary-model-select" class="select"></select>
-          </div>
-          <div>
-            <label class="field-label" for="fallback-model-select">Mô hình dự phòng tự động</label>
-            <select id="fallback-model-select" class="select"></select>
-          </div>
-        </div>
-
-        <div class="guide-box">
-          <strong>Hướng dẫn 3 bước lấy khóa miễn phí tại Google AI Studio:</strong>
-          <ol>
-            <li>Mở trang <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio (aistudio.google.com/apikey)</a>.</li>
-            <li>Đăng nhập tài khoản Google rồi nhấn nút <strong>Tạo khóa API</strong> (hoặc mục tạo khóa ở góc trên).</li>
-            <li>Sao chép khóa vừa tạo, dán vào ô bên trên rồi nhấn <strong>Lưu &amp; Kiểm tra kết nối</strong>.</li>
-          </ol>
-        </div>
-
-        <div id="api-feedback" class="status-banner hidden"></div>
-
-        <div class="modal-footer" style="padding: 12px 0 0; border-top: 1px solid var(--border);">
-          <button type="button" id="delete-key-btn" class="btn btn-danger btn-sm hidden">Xóa khóa đã lưu</button>
-          <button type="button" id="cancel-api-modal-btn" class="btn btn-secondary">Đóng</button>
-          <button type="submit" id="save-api-btn" class="btn btn-primary">Lưu &amp; Kiểm tra kết nối</button>
-        </div>
-      </form>
-    </div>
-  </div>
 
   <!-- MODAL XEM CHI TIẾT NGUỒN THAM KHẢO -->
   <div id="source-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="source-modal-title">

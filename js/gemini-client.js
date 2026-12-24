@@ -1,75 +1,27 @@
-/* Trình kết nối Google Gemini API trực tiếp từ trình duyệt (fetch chuẩn)
- * - Tuyệt đối không ghi cứng khóa API vào mã nguồn
- * - Lưu khóa an toàn trong bộ nhớ trình duyệt (localStorage)
- * - Tự động chuyển dự phòng từ gemini-2.5-flash sang gemini-2.0-flash
+/* Trình kết nối Google Gemini API qua trạm trung chuyển Cloudflare Worker
+ * - Không cần người dùng nhập API Key trên giao diện
+ * - Tự động chuyển dự phòng từ gemini-3.5-flash sang gemini-3.5-flash-lite
  *   khi quá tải, hết hạn mức, lỗi 404/5xx hoặc lỗi mạng 4G/5G
  */
 (function () {
   "use strict";
 
-  const STORAGE_KEYS = {
-    apiKey: "cdss_drxh_api_key",
-    primaryModel: "cdss_drxh_primary_model",
-    fallbackModel: "cdss_drxh_fallback_model"
-  };
-
-  const DEFAULT_PRIMARY = "gemini-2.5-flash";
-  const DEFAULT_FALLBACK = "gemini-2.0-flash";
+  const WORKER_URL = "https://tro-ly-lam-sang-api.tro-ly-lam-sang-api.workers.dev";
+  const DEFAULT_PRIMARY = "gemini-3.5-flash";
+  const DEFAULT_FALLBACK = "gemini-3.5-flash-lite";
 
   const AVAILABLE_MODELS = [
-    { id: "gemini-2.5-flash", label: "Gemini 2.5 Flash (Ưu tiên — miễn phí, nhanh, ổn định)" },
-    { id: "gemini-2.0-flash", label: "Gemini 2.0 Flash (Dự phòng ổn định)" },
-    { id: "gemini-2.5-pro", label: "Gemini 2.5 Pro (Phân tích sâu, hạn mức thấp hơn)" }
+    { id: "gemini-3.5-flash", label: "Gemini 3.5 Flash (Ưu tiên — nhanh, phân tích tốt)" },
+    { id: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash Lite (Dự phòng ổn định)" },
+    { id: "gemini-flash-lite-latest", label: "Gemini Flash Lite Latest (Dự phòng mở rộng)" }
   ];
-
-  function safeStorageGet(key) {
-    try {
-      return localStorage.getItem(key) || "";
-    } catch (_) {
-      return "";
-    }
-  }
-
-  function safeStorageSet(key, val) {
-    try {
-      if (val) localStorage.setItem(key, val);
-      else localStorage.removeItem(key);
-      return true;
-    } catch (_) {
-      return false;
-    }
-  }
 
   function getConfig() {
     return {
-      apiKey: safeStorageGet(STORAGE_KEYS.apiKey).trim(),
-      primaryModel: safeStorageGet(STORAGE_KEYS.primaryModel).trim() || DEFAULT_PRIMARY,
-      fallbackModel: safeStorageGet(STORAGE_KEYS.fallbackModel).trim() || DEFAULT_FALLBACK
+      workerUrl: WORKER_URL,
+      primaryModel: DEFAULT_PRIMARY,
+      fallbackModel: DEFAULT_FALLBACK
     };
-  }
-
-  function saveConfig(cfg) {
-    if (cfg.apiKey !== undefined) {
-      safeStorageSet(STORAGE_KEYS.apiKey, String(cfg.apiKey || "").trim());
-    }
-    if (cfg.primaryModel) {
-      safeStorageSet(STORAGE_KEYS.primaryModel, String(cfg.primaryModel).trim());
-    }
-    if (cfg.fallbackModel) {
-      safeStorageSet(STORAGE_KEYS.fallbackModel, String(cfg.fallbackModel).trim());
-    }
-    return getConfig();
-  }
-
-  function clearApiKey() {
-    safeStorageSet(STORAGE_KEYS.apiKey, "");
-  }
-
-  function maskKey(key) {
-    const k = String(key || "").trim();
-    if (!k) return "";
-    if (k.length <= 10) return "••••••";
-    return `${k.slice(0, 6)}••••••${k.slice(-4)}`;
   }
 
   function parseJsonLoose(text) {
@@ -104,17 +56,17 @@
     }
     if (status === 401 || status === 403 || /API_KEY_INVALID|PERMISSION_DENIED|UNAUTHENTICATED|INVALID API KEY|API KEY NOT VALID/.test(upper)) {
       return new Error(
-        "Khóa API Google Gemini không hợp lệ hoặc chưa được cấp quyền. Vui lòng mở nút 'Cài đặt API Key' để kiểm tra lại khóa lấy từ Google AI Studio."
+        "Trạm trung chuyển AI hiện chưa thể xác thực kết nối. Vui lòng thử lại sau ít phút hoặc báo quản trị hệ thống."
       );
     }
     if (status === 429 || /RESOURCE_EXHAUSTED|QUOTA|RATE LIMIT/.test(upper)) {
       return new Error(
-        `Đã chạm giới hạn lượt dùng miễn phí tạm thời của mô hình ${model}. Vui lòng đợi khoảng 30–60 giây rồi thử lại.`
+        `Hệ thống AI (${model}) đang tạm quá tải lượt truy cập. Vui lòng đợi khoảng 30–60 giây rồi bấm thử lại.`
       );
     }
     if (status === 404 || /NOT_FOUND/.test(upper)) {
       return new Error(
-        `Mô hình ${model} hiện chưa khả dụng trên tài khoản của bạn. Vui lòng mở 'Cài đặt API Key' và chọn lại gemini-2.5-flash hoặc gemini-2.0-flash.`
+        `Mô hình ${model} hiện tạm thời không khả dụng trên trạm trung chuyển. Vui lòng thử lại sau ít phút.`
       );
     }
     if (err && err.isTimeout) {
@@ -124,14 +76,13 @@
     }
     if (err && err.isNetworkOrTimeout) {
       return new Error(
-        "Không thể kết nối tới máy chủ Google Gemini. Vui lòng kiểm tra kết nối Internet (4G/5G hoặc Wi-Fi) rồi thử lại."
+        "Không thể kết nối tới trạm trung chuyển Trợ lý Lâm sàng. Vui lòng kiểm tra kết nối Internet (4G/5G hoặc Wi-Fi) rồi thử lại."
       );
     }
-    return new Error(`Không thể nhận phản hồi từ Google Gemini (${model}): ${raw.slice(0, 220) || "Lỗi không xác định"}`);
+    return new Error(`Không thể nhận phản hồi từ hệ thống AI (${model}): ${raw.slice(0, 220) || "Lỗi không xác định"}`);
   }
 
-  async function callSingleModel({ apiKey, model, systemInstruction, contents, jsonMode, timeoutMs, outerSignal }) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  async function callSingleModel({ model, systemInstruction, contents, jsonMode, timeoutMs, outerSignal }) {
     const body = {
       contents,
       generationConfig: {
@@ -165,10 +116,10 @@
     }
 
     try {
-      const resp = await fetch(url, {
+      const resp = await fetch(WORKER_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify({ model, payload: body }),
         signal: controller.signal
       });
 
@@ -236,13 +187,6 @@
 
   async function generateWithFallback(opts) {
     const cfg = getConfig();
-    const apiKey = (opts.apiKey || cfg.apiKey || "").trim();
-    if (!apiKey) {
-      throw new Error(
-        "Chưa nhập khóa API Google Gemini. Vui lòng nhấn nút 'Cài đặt API Key' ở góc trên màn hình để dán khóa miễn phí từ Google AI Studio."
-      );
-    }
-
     const candidates = [cfg.primaryModel || DEFAULT_PRIMARY];
     const fb = cfg.fallbackModel || DEFAULT_FALLBACK;
     if (fb && !candidates.includes(fb)) candidates.push(fb);
@@ -255,7 +199,6 @@
       }
       try {
         const text = await callSingleModel({
-          apiKey,
           model,
           systemInstruction: opts.systemInstruction,
           contents: opts.contents,
@@ -275,43 +218,6 @@
       }
     }
     throw translateError(lastErr, candidates[candidates.length - 1]);
-  }
-
-  async function testApiKey(rawKey) {
-    const apiKey = String(rawKey || "").trim();
-    if (!apiKey) throw new Error("Vui lòng dán khóa API Google Gemini trước khi kiểm tra.");
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 15000);
-    try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
-      const resp = await fetch(url, { method: "GET", signal: controller.signal });
-      if (!resp.ok) {
-        let msg = `HTTP ${resp.status}`;
-        try {
-          const data = await resp.json();
-          if (data && data.error && data.error.message) msg = data.error.message;
-        } catch (_) {}
-        const err = new Error(msg);
-        err.status = resp.status;
-        err.raw = msg;
-        throw translateError(err, "Google Gemini");
-      }
-      const data = await resp.json();
-      const names = ((data && data.models) || [])
-        .map((m) => String(m.name || "").replace(/^models\//, ""))
-        .filter((n) => n.startsWith("gemini-"));
-      return { ok: true, count: names.length, has25: names.includes("gemini-2.5-flash"), has20: names.includes("gemini-2.0-flash") };
-    } catch (e) {
-      if (e && e.name === "AbortError") {
-        throw new Error("Kiểm tra kết nối quá thời gian chờ. Vui lòng kiểm tra mạng 4G/5G hoặc Wi-Fi.");
-      }
-      if (e && e.name === "TypeError") {
-        throw new Error("Không thể kết nối tới Google Gemini. Vui lòng kiểm tra Internet rồi thử lại.");
-      }
-      throw e;
-    } finally {
-      clearTimeout(timer);
-    }
   }
 
   function strList(items, limit) {
@@ -589,14 +495,11 @@ QUY TẮC BẮT BUỘC:
   }
 
   window.CDSS_GEMINI = {
+    WORKER_URL,
     AVAILABLE_MODELS,
     DEFAULT_PRIMARY,
     DEFAULT_FALLBACK,
     getConfig,
-    saveConfig,
-    clearApiKey,
-    maskKey,
-    testApiKey,
     parseJsonLoose,
     validateDifferentialResult,
     runClinicalAnalysis,

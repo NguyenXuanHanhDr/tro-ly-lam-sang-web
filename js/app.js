@@ -116,130 +116,6 @@
     });
   }
 
-  /* ------------------ Trạng thái API Key ------------------ */
-  function updateApiStatusUI() {
-    const cfg = GEMINI.getConfig();
-    const hasKey = Boolean(cfg.apiKey);
-    $("api-status-dot").classList.toggle("ready", hasKey);
-    $("setup-banner").classList.toggle("hidden", hasKey);
-  }
-
-  function openApiModal() {
-    const cfg = GEMINI.getConfig();
-    const primarySel = $("primary-model-select");
-    const fallbackSel = $("fallback-model-select");
-    primarySel.innerHTML = GEMINI.AVAILABLE_MODELS.map(
-      (m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.label)}</option>`
-    ).join("");
-    fallbackSel.innerHTML = GEMINI.AVAILABLE_MODELS.map(
-      (m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.id)}</option>`
-    ).join("");
-    primarySel.value = cfg.primaryModel;
-    fallbackSel.value = cfg.fallbackModel;
-
-    $("api-key-input").value = "";
-    $("api-key-input").type = "password";
-    $("toggle-key-visibility-btn").textContent = "Hiện";
-    $("api-feedback").classList.add("hidden");
-
-    const statusEl = $("api-current-status");
-    if (cfg.apiKey) {
-      statusEl.className = "status-banner ok";
-      statusEl.textContent = `Đã lưu khóa API: ${GEMINI.maskKey(cfg.apiKey)} · Mô hình chính: ${cfg.primaryModel} · Dự phòng: ${cfg.fallbackModel}`;
-      $("delete-key-btn").classList.remove("hidden");
-    } else {
-      statusEl.className = "status-banner info";
-      statusEl.textContent = "Chưa có khóa API nào được lưu trên thiết bị này.";
-      $("delete-key-btn").classList.add("hidden");
-    }
-
-    $("api-modal").classList.remove("hidden");
-    setTimeout(() => $("api-key-input").focus(), 60);
-  }
-
-  function closeApiModal() {
-    $("api-modal").classList.add("hidden");
-  }
-
-  function initApiModal() {
-    $("open-api-modal-btn").addEventListener("click", openApiModal);
-    $("banner-open-api-btn").addEventListener("click", openApiModal);
-    $("close-api-modal-btn").addEventListener("click", closeApiModal);
-    $("cancel-api-modal-btn").addEventListener("click", closeApiModal);
-    $("api-modal").addEventListener("click", (e) => {
-      if (e.target === $("api-modal")) closeApiModal();
-    });
-
-    $("toggle-key-visibility-btn").addEventListener("click", () => {
-      const inp = $("api-key-input");
-      const show = inp.type === "password";
-      inp.type = show ? "text" : "password";
-      $("toggle-key-visibility-btn").textContent = show ? "Ẩn" : "Hiện";
-    });
-
-    $("delete-key-btn").addEventListener("click", () => {
-      GEMINI.clearApiKey();
-      updateApiStatusUI();
-      const fb = $("api-feedback");
-      fb.className = "status-banner info";
-      fb.textContent = "Đã xóa khóa API khỏi trình duyệt này.";
-      fb.classList.remove("hidden");
-      $("api-current-status").className = "status-banner info";
-      $("api-current-status").textContent = "Chưa có khóa API nào được lưu trên thiết bị này.";
-      $("delete-key-btn").classList.add("hidden");
-      showToast("Đã xóa khóa API");
-    });
-
-    $("api-settings-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const rawKey = $("api-key-input").value.trim();
-      const primaryModel = $("primary-model-select").value;
-      const fallbackModel = $("fallback-model-select").value;
-      const existingKey = GEMINI.getConfig().apiKey;
-      const keyToUse = rawKey || existingKey;
-      const fb = $("api-feedback");
-      const saveBtn = $("save-api-btn");
-
-      if (!keyToUse) {
-        fb.className = "status-banner err";
-        fb.textContent = "Vui lòng dán khóa API Google Gemini trước khi lưu.";
-        fb.classList.remove("hidden");
-        return;
-      }
-
-      saveBtn.disabled = true;
-      saveBtn.textContent = "Đang kiểm tra...";
-      fb.className = "status-banner info";
-      fb.textContent = "Đang kiểm tra kết nối trực tiếp tới Google Gemini...";
-      fb.classList.remove("hidden");
-
-      try {
-        const res = await GEMINI.testApiKey(keyToUse);
-        const saved = GEMINI.saveConfig({ apiKey: keyToUse, primaryModel, fallbackModel });
-        updateApiStatusUI();
-        $("api-current-status").className = "status-banner ok";
-        $("api-current-status").textContent = `Đã lưu khóa API: ${GEMINI.maskKey(saved.apiKey)} · Mô hình chính: ${saved.primaryModel} · Dự phòng: ${saved.fallbackModel}`;
-        $("delete-key-btn").classList.remove("hidden");
-        $("api-key-input").value = "";
-
-        const modelNote = res.has25
-          ? "Tài khoản hỗ trợ tốt cả mô hình ưu tiên gemini-2.5-flash."
-          : res.has20
-          ? "Hệ thống sẽ tự động dùng mô hình dự phòng gemini-2.0-flash nếu cần."
-          : "Kết nối hợp lệ.";
-        fb.className = "status-banner ok";
-        fb.textContent = `Lưu thành công và kết nối ổn định! ${modelNote}`;
-        showToast("Đã lưu khóa API Google Gemini");
-      } catch (err) {
-        fb.className = "status-banner err";
-        fb.textContent = err.message || "Không thể xác minh khóa API. Vui lòng kiểm tra lại.";
-      } finally {
-        saveBtn.disabled = false;
-        saveBtn.textContent = "Lưu & Kiểm tra kết nối";
-      }
-    });
-  }
-
   /* ------------------ Modal Nguồn Tham Khảo ------------------ */
   function openSourceModal(n) {
     const src = state.analysisSources.find((s) => s.n === n);
@@ -576,15 +452,6 @@
     if (!cd.symptoms.length && !cd.notes && !Object.keys(cd.vitals).length && !Object.keys(cd.labs).length) {
       errBox.textContent = "Vui lòng chọn ít nhất một triệu chứng, nhập bệnh sử hoặc chọn một ca bệnh mẫu trước khi phân tích.";
       errBox.classList.remove("hidden");
-      return;
-    }
-
-    if (!GEMINI.getConfig().apiKey) {
-      openApiModal();
-      const fb = $("api-feedback");
-      fb.className = "status-banner info";
-      fb.textContent = "Hãy dán khóa Google Gemini API miễn phí tại đây để bắt đầu phân tích 5 phần.";
-      fb.classList.remove("hidden");
       return;
     }
 
@@ -953,15 +820,6 @@
     errBox.classList.add("hidden");
     if (!question || state.chatBusy) return;
 
-    if (!GEMINI.getConfig().apiKey) {
-      openApiModal();
-      const fb = $("api-feedback");
-      fb.className = "status-banner info";
-      fb.textContent = "Hãy dán khóa Google Gemini API miễn phí để bắt đầu hỏi đáp.";
-      fb.classList.remove("hidden");
-      return;
-    }
-
     const history = state.chatTurns.filter((t) => !t.loading).map((t) => ({ role: t.role, content: t.content }));
     const includeCase = $("chat-include-case").checked;
     const caseSummary = includeCase ? collectCaseData().presentationText : "";
@@ -1092,7 +950,6 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        closeApiModal();
         closeSourceModal();
       }
     });
@@ -1100,13 +957,11 @@
 
   function init() {
     initTheme();
-    initApiModal();
     initEvents();
     renderDemoCasesBar();
     renderSymptomChips();
     renderObsFields();
     updateObsFlags();
-    updateApiStatusUI();
     renderChatSuggestions();
     renderChatMessages();
     renderLibrary("");
